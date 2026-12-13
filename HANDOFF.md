@@ -2,14 +2,28 @@
 
 Current repository state. Not a history — see `CHANGELOG.md` for that.
 
-**Last updated:** 2026-11-24
+**Last updated:** 2026-12-13
 
 ---
+
+## Performance budget restored — 2026-11-25 (PR #50; alert #46 closed 2026-12-13)
+
+- **Cause:** the work gallery (5th home section, far below the first screen) loaded its first three photos eagerly with `decoding=sync` since eaffc44 (2026-09-21): 257 KB downloaded before LCP on every locale. `/ar/` was worst because its font is one 162 KB file (Hebrew 31 KB, English 35 KB).
+- **Fix:** every gallery tile is `loading="lazy"` / `decoding="async"` (`ClinicGallery.astro`). Daily perf has passed every run since 2026-11-26. Latest (2026-12-12, median of 3): he 100 · LCP 1.4 s, ar 99 · 2.0 s, en 100 · 1.4 s.
+- **Correction:** the 2026-11-24 diagnosis below ("cold-CDN noise") was wrong. The bisection proved motion 14 / Astro 7.4 did not regress LCP, but the slow LCP itself was real; the median-of-3 run after #48 still breached.
+- **Follow-ups if `/ar/` drifts:** subset the Arabic font (hash-pinned in `docs/engineering/FONTS.md`; Edit Mode text can use characters a subset drops); bump `lighthouse@12.2.1` in `scheduled-check.yml`, whose LCP-element audit crashes on the runner's Chrome ("frame_sequence"), so alerts cannot name the element.
+
+## Other changes since 2026-11-24
+
+- **#48:** the perf job warms each page, runs Lighthouse 3× per locale and judges the median run (`medianRun` in `scripts/ops/checks.mjs`, unit-tested). `ops-problems.md` is git-ignored.
+- **#49:** professional root `README.md` (badges, setup, launch gate, commands, structure, gates, operations, ground rules).
+- **#52:** Dependabot minor/patch group (6 updates).
+- The #48 and #49 production deploys failed at `actions/deploy-pages` with a GitHub Pages API 500 (build and e2e had passed); #50's deploy 18 min later shipped both. `retry-deploy.yml` re-runs a failed deploy once, automatically, but only for the newest commit on `main`; otherwise the next merge ships everything.
 
 ## Production watch: first run — 2026-11-24
 
 - Smoke ✅. Security ❌ was 3 gitleaks false positives (Cloudflare Access's public `ACCESS_AUD`), exempted by fingerprint in `.gitleaksignore` (#47); re-run ✅.
-- Perf ❌ (alert #46): single Lighthouse runs on `/he/` `/ar/` read LCP 2.6–3.3 s vs 1.1–1.4 s that morning. A local bisection across 2cb29e3 / de51fb0 (motion 14) / 3b0b36f (Astro 7.4) measured identical LCP (±20 ms), so no code regressed; one run right after a deploy (cold CDN copy) is noise. The perf job now warms each page and judges the median of 3 runs.
+- Perf ❌ (alert #46): single Lighthouse runs on `/he/` `/ar/` read LCP 2.6–3.3 s vs 1.1–1.4 s that morning. A local bisection across 2cb29e3 / de51fb0 (motion 14) / 3b0b36f (Astro 7.4) measured identical LCP (±20 ms), so those upgrades did not regress it. It was concluded the slow run was cold-CDN noise — **wrong, see the 2026-11-25 entry above**.
 
 ## Entity disambiguation — written 2026-10-02, landed 2026-11-24 (replaces PR #24)
 
