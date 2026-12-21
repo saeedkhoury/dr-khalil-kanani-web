@@ -29,10 +29,10 @@
     "lint:seo": "node scripts/audit-seo.mjs --dist dist --origin https://www.drkhalilkanani.com"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.7",
+    "@astrojs/sitemap": "^3.7.8",
     "@tailwindcss/vite": "^4.3.5",
-    "astro": "^7.4.14",
-    "jose": "^6.2.19",
+    "astro": "^7.5.2",
+    "jose": "^6.3.1",
     "motion": "^14.14.0",
     "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
@@ -44,7 +44,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "^4.14.1",
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.1",
     "typescript": "^6.0.3"
   }
 }
